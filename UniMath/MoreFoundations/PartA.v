@@ -475,14 +475,14 @@ Definition path_type {X} {x x':X} (p:x = x') := X.
 Definition path_start {X} {x x':X} (p:x = x') := x.
 Definition path_end {X} {x x':X} (p:x = x') := x'.
 
-Definition uniqueness {T} (i:iscontr T) (t:T) : t = iscontrpr1 i.
+Definition uniqueness {T} (isc:iscontr T) (t:T) : t = iscontrpr1 isc.
 Proof.
-  intros. exact (pr2 i t).
+  intros. exact (pr2 isc t).
 Defined.
 
-Definition uniqueness' {T} (i:iscontr T) (t:T) : iscontrpr1 i = t.
+Definition uniqueness' {T} (isc:iscontr T) (t:T) : iscontrpr1 isc = t.
 Proof.
-  intros. exact (! (pr2 i t)).
+  intros. exact (! (pr2 isc t)).
 Defined.
 
 Definition path_inverse_to_right {X} {x y:X} (p q:x = y) : p = q -> !q@p = idpath _.
@@ -580,7 +580,7 @@ Defined.
 Definition pair_path_props {X} {P:X->Type} {x y:X} {p:P x} {q:P y} :
   x = y -> (∏ z, isaprop (P z)) -> x,,p = y,,q.
 Proof.
-  intros e is. now apply subtypePairEquality.
+  intros e isp. now apply subtypePairEquality.
 Abort.
 
 Local Open Scope transport.
@@ -707,6 +707,7 @@ Defined.
 Definition evalat {T} {P:T->UU} (t:T) (f:∏ t:T, P t) := f t.
 
 Definition apfun {X Y} {f f':X->Y} (p:f = f') {x x'} (q:x = x') : f x = f' x'.
+Proof.
   intros. induction q. exact (eqtohomot p x).
 Defined.
 
@@ -881,7 +882,7 @@ Defined.
 
 Goal ∏ (X:Type) (x y:X) (p q:x = y), isaset X -> p = q.
 Proof.
-  intros * is. apply is.
+  intros * iss. apply iss.
 Defined.
 
 Definition funset X (Y:hSet) : hSet
@@ -926,6 +927,36 @@ Proof.
   destruct ea, bc1 as [b1 c1], bc2 as [b2 c2].
   cbn in eb; destruct eb; cbn in ec; destruct ec.
   apply idpath.
+Defined.
+
+(* could also have better names, but I'm staying consistent with [total2asstor] from Foundations/PartA.v *)
+
+Definition total2asstor_path
+  {A : UU}
+  {B : A -> UU}
+  {C : (∑ a : A, B a) -> UU}
+  {x y :  (∑ z : (∑ a : A, B a), C z)} :
+  total2asstor _ _ x = total2asstor _ _ y -> x = y.
+Proof.
+  intros d.
+  use invmaponpathsweq.
+  - exact (∑ a : A, ∑ b : B a, C (a ,, b)).
+  - use weqtotal2asstor.
+  - exact d.
+Defined.
+
+Definition total2asstol_path
+  {A : UU}
+  {B : A -> UU}
+  {C : (∑ a : A, B a) -> UU}
+  {x y :  ∑ a : A, ∑ b : B a, C (a ,, b)} :
+  total2asstol _ _ x = total2asstol _ _ y -> x = y.
+Proof.
+  intros d.
+  use invmaponpathsweq.
+  - exact (∑ z : (∑ a : A, B a), C z).
+  - use weqtotal2asstol.
+  - exact d.
 Defined.
 
 Section InvRot.
@@ -1403,6 +1434,90 @@ Proof.
   - apply weqdirprodcomm.
 Defined.
 
+(** Fibers and h-level of [totalfun] *)
+Lemma weq_hfiber_totalfun {X : UU} (P Q : X -> UU)
+  (f : ∏ x : X, P x -> Q x)
+  (x : X) (y : Q x)
+  : hfiber (totalfun _ _ f) (x,, y) ≃ hfiber (f x) y.
+Proof.
+  intermediate_weq (∑ xy, totalfun P Q f xy ╝ x,, y).
+  { apply weqfibtototal; intro.
+    apply total2_paths_equiv. }
+  use weq_iso.
+  - intros [[x' y'] [Hx' Hy']]; cbn in Hx', Hy'.
+    induction Hx'; cbn in Hy'.
+    exact (y',, Hy').
+  - intros [y' Hy'].
+    exists (x,, y').
+    exists (idpath x).
+    exact Hy'.
+  - intros [[x' y'] [Hx' Hy']]; cbn in Hx', Hy'.
+    induction Hx'; cbn in Hy'.
+    reflexivity.
+  - easy.
+Defined.
+
+Lemma isofhlevelf_totalfun (n : nat) {X : UU} (P Q : X -> UU)
+  (f : ∏ x : X, P x -> Q x)
+  (H : ∏ x, isofhlevelf n (f x))
+  : isofhlevelf n (totalfun _ _ f).
+Proof.
+  intros [x y].
+  apply (isofhlevelweqb n (Y:=hfiber (f x) y)).
+  - exact (weq_hfiber_totalfun P Q f x y).
+  - exact (H x y).
+Defined.
+
+(** Fibers and h-level of [bandfmap] *)
+Lemma weq_hfiber_bandfmap {X Y : UU}
+  (f : X -> Y)
+  (P : X -> UU) (Q : Y -> UU)
+  (fm : ∏ x, P x -> Q (f x))
+  (x : Y) (y : Q x)
+  : hfiber (bandfmap f P Q fm) (x,, y)
+      ≃ ∑ (h : hfiber f x),
+    hfiber (fm (pr1 h))
+      (transportb Q (pr2 h) y).
+Proof.
+  intermediate_weq (∑ (wz : ∑ x, P x),
+                     f (pr1 wz),, fm (pr1 wz) (pr2 wz)
+                       ╝ x,, y).
+  { apply weqfibtototal; intro.
+    apply total2_paths_equiv. }
+  use weq_iso.
+  - intros [[w z] [Hw Hz]]; cbn in Hw, Hz.
+    induction Hw; cbn in Hz.
+    exists (make_hfiber f w (idpath (f w))).
+    exact (make_hfiber (fm w) z Hz).
+  - intros [[w Hw] [z Hz]]; cbn in Hw, Hz.
+    induction Hw; cbn in z, Hz.
+    exists (w,, z); cbn.
+    exists (idpath (f w)).
+    exact Hz.
+  - intros [[w z] [Hw Hz]]; cbn in Hw, Hz.
+    now induction Hw.
+  - intros [[w Hw] [z Hz]]; cbn in Hw, Hz.
+    now induction Hw.
+Defined.
+
+Lemma isofhlevelf_bandfmap (n : nat) {X Y : UU}
+  (f : X -> Y)
+  (P : X -> UU) (Q : Y -> UU)
+  (fm : ∏ x, P x -> Q (f x))
+  (Hf : isofhlevelf n f)
+  (Hfm : ∏ x, isofhlevelf n (fm x))
+  : isofhlevelf n (bandfmap f P Q fm).
+Proof.
+  intros [x y].
+  unfold hfiber, bandfmap; cbn.
+  apply (isofhlevelweqb n (weq_hfiber_bandfmap f P Q fm x y)).
+  apply isofhleveltotal2.
+  - exact (Hf x).
+  - intros [w Hw]; cbn.
+    induction Hw; cbn.
+    exact (Hfm w y).
+Defined.
+
 (** ** Surjectivity *)
 
 Section surjectivity.
@@ -1414,11 +1529,11 @@ Section surjectivity.
   Lemma issurjective_to_contr {X Y : UU}
     (x : X)
     (f : X → Y)
-    (contr : iscontr Y) : issurjective f.
+    (isc : iscontr Y) : issurjective f.
   Proof.
     intro; apply hinhpr.
     apply(make_hfiber f x).
-    apply proofirrelevancecontr, contr.
+    apply proofirrelevancecontr, isc.
   Qed.
 
   Lemma issurjective_tounit {X : UU} : X -> issurjective (@tounit X).

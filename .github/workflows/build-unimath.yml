@@ -5,6 +5,11 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+    types:
+      - ready_for_review
+      - opened
+      - reopened
+      - synchronize
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
   schedule:
@@ -27,7 +32,7 @@ jobs:
     name: Sanity Checks
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -41,6 +46,8 @@ jobs:
 
   # Build the current PR/branch with the latest stable release of Coq.
   build-Unimath-ubuntu:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.draft == false) }}
+
     strategy:
       fail-fast: false
       matrix:
@@ -53,12 +60,12 @@ jobs:
     name: Build on Linux (Coq ${{ matrix.coq-version }})
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # Grab the cache if available and extract it to dune-cache/. We tell dune
       # to use $(pwd)/dune-cache/ in the custom_script when initiating the
       # docker run.
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v5
         id: cache
         with:
           path: dune-cache
@@ -102,13 +109,13 @@ jobs:
         run: sudo chown -R 1001:116 .
 
       - name: Upload the generated vo files
-        if: github.ref == 'refs/heads/master' && matrix.coq-version == '8.20'
-        uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/master' && matrix.coq-version == 'latest'
+        uses: actions/upload-artifact@v5
         with:
           name: build
           path: _build/default/UniMath/
 
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v5
         if: always()
         with:
           path: dune-cache
@@ -117,6 +124,7 @@ jobs:
   # Build UniMath on MacOS using latest stable release of Coq installed with
   # Homebrew (8.18.0 still on March 18, 2024). Build files are cached.
   #build-macos:
+  #  if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.draft == false) }}
   #  name: Build on macOS (latest Coq on Homebrew)
 
   #  runs-on: macos-latest
@@ -154,6 +162,8 @@ jobs:
   # (outdated comment:) except for TypeTheory, which is built
   # using the latest stable 8.15 release.
   build-satellites:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.draft == false) }}
+
     strategy:
       fail-fast: false
       matrix:
@@ -168,18 +178,18 @@ jobs:
 
     steps:
       # Check out the current branch of UniMath in the current directory.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # Check out the satellite we want to build in Satellite/.
       - name: Clone ${{ matrix.satellite }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: UniMath/${{ matrix.satellite }}
           path: Satellite
 
       # Grab the cache if available. We tell dune to use $(pwd)/dune-cache/ in
       # the custom_script below.
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v5
         id: cache
         with:
           path: dune-cache
@@ -219,7 +229,7 @@ jobs:
         if: ${{ always() }}
         run: sudo chown -R 1001:116 .
 
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v5
         if: always ()
         with:
           path: dune-cache
@@ -231,9 +241,9 @@ jobs:
     needs: build-Unimath-ubuntu
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v5
         id: cache
         with:
           path: dune-cache
@@ -265,107 +275,106 @@ jobs:
         if: ${{ always() }}
         run: sudo chown -R 1001:116 .
 
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v5
         if: always()
         with:
           path: dune-cache
           key: UniMath-doc-Linux-coq-latest-${{ github.run_id }}-${{ github.run_number }}
 
       - name: Upload the generated documentation
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: rocqdoc
           path: _build/default/UniMath/UniMath.html
 
-  #alectryon:
-  #  name: "Alectryon"
-  #  if: github.ref == 'refs/heads/master'
-  #  needs: build-Unimath-ubuntu
-  #  runs-on: "ubuntu-22.04"
-  #  steps:
-  #    - uses: actions/checkout@v4
+  alectryon:
+    name: "Alectryon"
+    if: github.ref == 'refs/heads/master'
+    needs: build-Unimath-ubuntu
+    runs-on: "ubuntu-22.04"
+    steps:
+      - uses: actions/checkout@v5
 
-  #    - name: Grab the cache if available and extract it to alectryon-cache
-  #      uses: actions/cache/restore@v4
-  #      with:
-  #        path: alectryon-cache
-  #        key: UniMath-alectryon-${{ github.run_id }}-${{ github.run_number }}
-  #        restore-keys: |
-  #          UniMath-alectryon-${{ github.run_id }}
-  #          UniMath-alectryon-
+      - name: Grab the cache if available and extract it to alectryon-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: alectryon-cache
+          key: UniMath-alectryon-${{ github.run_id }}-${{ github.run_number }}
+          restore-keys: |
+            UniMath-alectryon-${{ github.run_id }}
+            UniMath-alectryon-
 
-  #    - name: Download the generated vo files
-  #      uses: actions/download-artifact@v4
-  #      with:
-  #        name: build
-  #        path: _build/default/UniMath/
+      - name: Download the generated vo files
+        uses: actions/download-artifact@v5
+        with:
+          name: build
+          path: _build/default/UniMath/
 
-  #    - name: Build the alectryon docs
-  #      uses: coq-community/docker-coq-action@v1
-  #      with:
-  #        coq_version: '8.20'
-  #        ocaml_version: default
-  #        custom_script: |
-  #          startGroup "Install serapi"
-  #            opam install -y coq-serapi
-  #          endGroup
+      - name: Build the alectryon docs
+        uses: coq-community/docker-coq-action@v1
+        with:
+          coq_version: latest
+          ocaml_version: default
+          custom_script: |
+            startGroup "Install serapi"
+              opam install -y coq-serapi
+            endGroup
 
-  #          startGroup "Install python"
-  #            sudo apt-get update
-  #            sudo apt-get install -y --allow-unauthenticated python3-pip python3-venv
-  #          endGroup
+            startGroup "Install python"
+              sudo apt-get update
+              sudo apt-get install -y --allow-unauthenticated python3-pip python3-venv
+            endGroup
 
-  #          startGroup "Workaround permission issue"
-  #            sudo chown -R 1000:1000 .
-  #          endGroup
+            startGroup "Workaround permission issue"
+              sudo chown -R 1000:1000 .
+            endGroup
 
-  #          startGroup "Install Alectryon"
-  #            python3 -m venv myenv
-  #            source myenv/bin/activate
-  #            pip3 install --upgrade pip alectryon
-  #          endGroup
+            startGroup "Install Alectryon"
+              python3 -m venv myenv
+              source myenv/bin/activate
+              pip3 install --upgrade pip alectryon
+            endGroup
 
-  #          startGroup "Build Alectryon"
-  #            find UniMath -name "*.v" -exec bash -c '
-  #              f=${1%.v}.html;
-  #              echo "compiling $1";
-  #              /usr/bin/time -f "Time elapsed: %E" alectryon \
-  #                --cache-directory alectryon-cache \
-  #                --long-line-threshold 99999 \
-  #                --output "alectryon/${f//\//.}" \
-  #                -R _build/default/UniMath/ UniMath \
-  #                --sertop-arg=--no_prelude \
-  #                --sertop-arg=--indices-matter \
-  #                "$1"
-  #            ' _ {} \;
-  #          endGroup
+            startGroup "Build Alectryon"
+              find UniMath -name "*.v" -exec bash -c '
+                f=${1%.v}.html;
+                echo "compiling $1";
+                /usr/bin/time -f "Time elapsed: %E" alectryon \
+                  --cache-directory alectryon-cache \
+                  --long-line-threshold 99999 \
+                  --output "alectryon/${f//\//.}" \
+                  -R _build/default/UniMath/ UniMath \
+                  --sertop-arg=--no_prelude \
+                  --sertop-arg=--indices-matter \
+                  "$1"
+              ' _ {} \;
+            endGroup
 
-  #    - name: Revert permissions
-  #      if: ${{ always() }}
-  #      run: sudo chown -R 1001:116 .
+      - name: Revert permissions
+        if: ${{ always() }}
+        run: sudo chown -R 1001:116 .
 
-  #    - name: Upload the generated alectryon files
-  #      uses: actions/upload-artifact@v4
-  #      with:
-  #        name: alectryon
-  #        path: alectryon
+      - name: Upload the generated alectryon files
+        uses: actions/upload-artifact@v5
+        with:
+          name: alectryon
+          path: alectryon
 
-  #    - uses: actions/cache/save@v4
-  #      if: always()
-  #      with:
-  #        path: alectryon-cache
-  #        key: UniMath-alectryon-${{ github.run_id }}-${{ github.run_number }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: alectryon-cache
+          key: UniMath-alectryon-${{ github.run_id }}-${{ github.run_number }}
 
   assemble-site:
     name: Assemble the site
     if: github.ref == 'refs/heads/master'
-    #needs: [rocqdoc, alectryon]
-    needs: [rocqdoc]
+    needs: [rocqdoc, alectryon]
     permissions:
       contents: write
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Create the site directory
         run: mkdir site && mkdir site/gen
@@ -374,16 +383,16 @@ jobs:
         run: cp _config.yml site; find . -name "*.md" -exec cp --parents {} site \;
 
       - name: Download the rocqdoc documentation
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: rocqdoc
           path: site/gen/rocqdoc
 
-      #- name: Download the alectryon documentation
-      #  uses: actions/download-artifact@v4
-      #  with:
-      #    name: alectryon
-      #    path: site/gen/alectryon
+      - name: Download the alectryon documentation
+        uses: actions/download-artifact@v5
+        with:
+          name: alectryon
+          path: site/gen/alectryon
 
       - name: Push to the pages branch
         uses: JamesIves/github-pages-deploy-action@v4

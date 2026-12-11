@@ -13,7 +13,6 @@ Require Import UniMath.CategoryTheory.FunctorCategory.
 Require Import UniMath.CategoryTheory.BicatOfCatsElementary.
 Require Import UniMath.CategoryTheory.Monoidal.WhiskeredBifunctors.
 Require Import UniMath.CategoryTheory.Monoidal.Categories.
-Require Import UniMath.CategoryTheory.Monoidal.Functors.
 
 Local Open Scope cat.
 
@@ -105,5 +104,8 @@ Section FixACategory.
     exists monendocat_triangle_identity.
     exact monendocat_pentagon_identity.
   Defined.
+
+  Definition monendocat_monoidal_cat : monoidal_cat
+    := [C, C] ,, monendocat_monoidal.
 
 End FixACategory.

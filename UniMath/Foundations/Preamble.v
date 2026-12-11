@@ -2,7 +2,7 @@
 
 This is the first in the group of files which contain the (current state of) the mathematical
 library for the proof assistant Coq based on the Univalent Foundations.  It contains some new
-notations for constructions defined in Coq.Init library as well as the definition of dependent sum.
+notations for constructions defined in Corelib.Init library as well as the definition of dependent sum.
 
 
 *)
@@ -82,7 +82,7 @@ Fixpoint sub n m :=
   end
 where "n - m" := (sub n m) : nat_scope.
 
-(* note: our mul differs from that in Coq.Init.Nat  *)
+(* note: our mul differs from that in Corelib.Init.Nat  *)
 Definition mul : nat -> nat -> nat.
 Proof.
   intros n m.
@@ -138,6 +138,10 @@ Notation "1000" := (10 * 100) : nat_scope.
 (** Identity Types *)
 
 Inductive paths {A:UU} (a:A) : A -> UU := paths_refl : paths a a.
+
+Scheme Rewriting for paths.
+
+Create HintDb core.
 #[global]
 Hint Resolve paths_refl : core .
 Notation "a = b" := (paths a b) : type_scope.
@@ -185,7 +189,7 @@ Arguments pr1 {_ _} _.
 Arguments pr2 {_ _} _.
 
 Notation "'∑'  x .. y , P" := (total2 (λ x, .. (total2 (λ y, P)) ..))
-  (at level 200, x binder, y binder, right associativity) : type_scope.
+  (at level 10, x binder, y binder, P at level 200) : type_scope.
   (* type this in emacs in agda-input method with \sum *)
 
 Notation "x ,, y" := (tpair _ x y).

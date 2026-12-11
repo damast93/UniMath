@@ -1,5 +1,5 @@
 
-(** *************************************************
+(****************************************************
 
 Contents:
 
@@ -37,6 +37,14 @@ Section colim_def.
 (** A cocone with tip c over a diagram d *)
 Definition forms_cocone {C : precategory} {g : graph} (d : diagram g C) {c : C} (f : ∏ (v : vertex g), C⟦dob d v, c⟧) : UU
   := ∏ (u v : vertex g) (e : edge u v), dmor d e · f v = f u.
+
+Lemma isaprop_forms_cocone {C : category} {g : graph} {d : diagram g C}
+  {c : C} {f : ∏ (v : vertex g), C⟦dob d v, c⟧} 
+  : isaprop (forms_cocone d f).
+Proof.
+  do 3 (use impred; intro).
+  use homset_property.
+Qed.
 
 Definition cocone {C : precategory} {g : graph} (d : diagram g C) (c : C) : UU :=
   ∑ (f : ∏ (v : vertex g), C⟦dob d v,c⟧), forms_cocone d f.
@@ -551,12 +559,34 @@ Definition preserves_colimit {g : graph} (d : diagram g C) (L : C)
   (cc : cocone d L) : UU :=
   isColimCocone d L cc -> isColimCocone (mapdiagram F d) (F L) (mapcocone d cc).
 
+Lemma isaprop_preserves_colimit {g : graph} (d : diagram g C) (L : C) (cc : cocone d L)
+  : isaprop (preserves_colimit d L cc).
+Proof.
+  use impred_isaprop; intro.
+  use isaprop_isColimCocone.
+Qed.
+
 Definition preserves_colimits_of_shape (g : graph) : UU :=
   ∏ (d : diagram g C) (L : C)(cc : cocone d L), preserves_colimit d L cc.
 
+Lemma isaprop_preserves_colimits_of_shape {g : graph}
+  : isaprop (preserves_colimits_of_shape g).
+Proof.
+  do 3 (use impred_isaprop; intro).
+  use isaprop_preserves_colimit.
+Qed.
+
 End map.
 
-
+Lemma composition_preserves_colimit 
+  {C D E : category} (F : C ⟶ D) (G : D ⟶ E)
+  {g : graph} {d : diagram g C} (L : C) (cc : cocone d L) 
+  (hyp_F : preserves_colimit F d L cc)
+  (hyp_G : preserves_colimit G (mapdiagram F d) (F L) (mapcocone F d cc))
+  : preserves_colimit (F ∙ G) d L cc.
+Proof.
+  intros isCC; use (hyp_G (hyp_F isCC)).
+Defined.
 
 
 (** ** Left adjoints preserve colimits *)
@@ -667,4 +697,20 @@ Proof.
   refine (maponpaths pr1 p @ _).
   pose (pr2 (pr2 c y (make_cocone (λ v, colimIn c v · f₂) Hf₂)) (f₂ ,, λ _, idpath _)) as q.
   exact (!(maponpaths pr1 q)).
+Qed.
+
+Lemma colimOfArrows_comp {C : precategory} {g : graph} {d1 d2 d3 : diagram g C}
+  (CC1 : ColimCocone d1) (CC2 : ColimCocone d2) (CC3 : ColimCocone d3)
+  (p : ∏ (u : vertex g), C⟦dob d1 u,dob d2 u⟧)
+  (q : ∏ (u : vertex g), C⟦dob d2 u,dob d3 u⟧)
+  (p_nat : ∏ u v e, dmor d1 e · p v = p u · dmor d2 e)
+  (q_nat : ∏ u v e, dmor d2 e · q v = q u · dmor d3 e)
+  (pq_nat : ∏ u v e, dmor d1 e · (p v · q v) = p u · q u · dmor d3 e)
+  : colimOfArrows CC1 CC2 p p_nat · colimOfArrows CC2 CC3 q q_nat 
+  = colimOfArrows CC1 CC3 (λ u, p u · q u) pq_nat.
+Proof.
+  unfold colimOfArrows; use colimArrowUnique; intro u.
+  rewrite assoc, colimArrowCommutes; cbn.
+  do 2 rewrite <- assoc; use maponpaths.
+  now rewrite colimArrowCommutes.
 Qed.

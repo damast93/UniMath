@@ -48,7 +48,7 @@ Definition opp_precat (C : precategory) : precategory :=
 
 Local Notation "C '^op'" := (opp_precat C) (at level 1, format "C ^op") : cat.
 
-Goal ∏ C:precategory, C^op^op = C. reflexivity. Qed.
+Goal ∏ C:precategory, C^op^op = C. Proof. reflexivity. Qed.
 
 Definition opp_ob {C : precategory} (c : ob C) : ob C^op := c.
 
@@ -106,6 +106,7 @@ Proof.
 Qed.
 
 Definition opp_iso {C : precategory} {a b : C} : @iso C a b -> @iso C^op b a.
+Proof.
   intro f.
   exists (pr1 f).
   set (T := is_z_iso_from_is_iso _ (pr2 f)).
@@ -275,19 +276,19 @@ Proof.
        apply (! (nat_trans_ax a _ _ _ ))).
 Defined.
 
-Lemma op_nt_is_z_iso {C D : category} {f g : functor C D} (a : nat_trans f g) (is : is_nat_z_iso a)
+Lemma op_nt_is_z_iso {C D : category} {f g : functor C D} (a : nat_trans f g) (isc : is_nat_z_iso a)
   : is_nat_z_iso (op_nt a).
 Proof.
   intro c.
   use opp_is_z_isomorphism.
-  exact (is c).
+  exact (isc c).
 Defined.
 
-Lemma op_nt_is_iso {C D : category} {f g : functor C D} (a : nat_trans f g) (is : is_nat_iso a) : is_nat_iso (op_nt a).
+Lemma op_nt_is_iso {C D : category} {f g : functor C D} (a : nat_trans f g) (isc : is_nat_iso a) : is_nat_iso (op_nt a).
 Proof.
   intro c.
   use opp_is_iso.
-  exact (is c).
+  exact (isc c).
 Defined.
 
 

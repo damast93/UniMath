@@ -143,22 +143,22 @@ Ltac poset_induction f e :=
 
 (* applications of poset equivalence induction: *)
 
-Lemma isMinimal_preserved {X Y:Poset} {x:X} (is:isMinimal x) (f:X ≅ Y) :
+Lemma isMinimal_preserved {X Y:Poset} {x:X} (isc:isMinimal x) (f:X ≅ Y) :
   isMinimal (f x).
 Proof.
   intros.
   (* Anders says " induction f. " should look for PosetEquivalence_rect.
      Why doesn't it? *)
-  poset_induction f e. induction e. simpl. exact is.
+  poset_induction f e. induction e. simpl. exact isc.
 Defined.
 
-Lemma isMaximal_preserved {X Y:Poset} {x:X} (is:isMaximal x) (f:X ≅ Y) :
+Lemma isMaximal_preserved {X Y:Poset} {x:X} (isc:isMaximal x) (f:X ≅ Y) :
   isMaximal (f x).
-Proof. intros. poset_induction f e. induction e. simpl. exact is.
+Proof. intros. poset_induction f e. induction e. simpl. exact isc.
 Defined.
 
-Lemma consecutive_preserved {X Y:Poset} {x y:X} (is:consecutive x y) (f:X ≅ Y) : consecutive (f x) (f y).
-Proof. intros. poset_induction f e. induction e. simpl. exact is.
+Lemma consecutive_preserved {X Y:Poset} {x y:X} (isc:consecutive x y) (f:X ≅ Y) : consecutive (f x) (f y).
+Proof. intros. poset_induction f e. induction e. simpl. exact isc.
 Defined.
 
 (** * Ordered sets *)
@@ -323,6 +323,7 @@ Definition FiniteOrderedSetDecidableEquality (X:FiniteOrderedSet) : DecidableRel
   λ (x y:X), @decidable_to_DecidableProposition (x = y) (FiniteOrderedSet_isdeceq x y).
 
 Definition FiniteOrderedSetDecidableInequality (X:FiniteOrderedSet) : DecidableRelation X.
+Proof.
   intros x y.
   apply (@decidable_to_DecidableProposition (¬ (x = y)))%logic.
   unfold decidable; simpl.
@@ -333,6 +334,7 @@ Definition FiniteOrderedSetDecidableInequality (X:FiniteOrderedSet) : DecidableR
 Defined.
 
 Definition FiniteOrderedSetDecidableLessThan (X:FiniteOrderedSet) : DecidableRelation X.
+Proof.
   intros x y. simple refine (decidable_to_DecidableProposition _).
   - exact (x < y).
   - apply isfinite_isdec_lessthan. apply finitenessProperty.
@@ -351,10 +353,12 @@ Notation " x > y " := ( FiniteOrderedSetDecidableLessThan _ y x ) (at level 70, 
 Delimit Scope foset with foset.
 
 Definition FiniteOrderedSet_segment {X:FiniteOrderedSet} (x:X) : FiniteSet.
+Proof.
   intros. apply (@subsetFiniteSet X); intro y. exact (y < x)%foset.
 Defined.
 
 Definition height {X:FiniteOrderedSet} : X -> nat.
+Proof.
   intros x. exact (cardinalityFiniteSet (FiniteOrderedSet_segment x)).
 Defined.
 
@@ -420,6 +424,7 @@ Close Scope foset.
 Definition lexicographicOrder
            (X:hSet) (Y:X->hSet)
            (R:hrel X) (S : ∏ x, hrel (Y x)) : hrel (∑ x, Y x)%set.
+Proof.
   intros u u'.
   set (x := pr1 u). set (y := pr2 u). set (x' := pr1 u'). set (y' := pr2 u').
   exact ((x != x' × R x x') ∨ (∑ e : x = x', S x' (transportf Y e y) y')).
@@ -535,12 +540,12 @@ Proof.
 Defined.
 
 Notation "'∑'  x .. y , P" := (concatenateFiniteOrderedSets (λ x, .. (concatenateFiniteOrderedSets (λ y, P)) ..))
-  (at level 200, x binder, y binder, right associativity) : foset.
+  (at level 10, x binder, y binder, P at level 200) : foset.
   (* type this in emacs in agda-input method with \sum *)
 
 (** sorting finite ordered sets *)
 
-Definition FiniteStructure (X:OrderedSet) := ∑ n, ⟦ n ⟧ %foset ≅ X.
+Definition FiniteStructure (X:OrderedSet) := ∑ n, (⟦ n ⟧) %foset ≅ X.
 
 Local Lemma std_auto n : iscontr (⟦ n ⟧ ≅ ⟦ n ⟧) %foset.
 Proof.

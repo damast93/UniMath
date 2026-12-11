@@ -78,8 +78,12 @@ Lemma is_isofibration_iff_is_op_isofibration
     {C : category} (D : disp_cat C)
   : iso_cleaving D <-> is_op_isofibration D.
 Proof.
-  (* TODO: give this! *)
-Abort.
+  split; intros H c c' i d;
+    destruct (H c c' (z_iso_inv i) d) as [d' I'];
+    exists d'; rewrite<- (z_iso_inv_z_iso_inv _ _ i);
+    apply z_iso_inv_from_z_iso_disp;
+    exact I'.
+Defined.
 
 End Isofibrations.
 
@@ -512,12 +516,12 @@ Definition isaset_fiber_discrete_fibration {C} (D : discrete_fibration C)
            (c : C) : isaset (D c) := pr2 (pr2 D) c.
 
 (** TODO: move upstream *)
-Lemma pair_inj {A : UU} {B : A -> UU} (is : isaset A) {a : A}
+Lemma pair_inj {A : UU} {B : A -> UU} (isc : isaset A) {a : A}
    {b b' : B a} : (a,,b) = (a,,b') -> b = b'.
 Proof.
   intro H.
   use (invmaponpathsincl _ _ _ _ H).
-  apply isofhlevelffib. intro. apply is.
+  apply isofhlevelffib. intro. apply isc.
 Defined.
 
 Lemma disp_mor_unique_disc_fib C (D : discrete_fibration C)

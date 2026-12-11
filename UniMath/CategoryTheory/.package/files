@@ -106,6 +106,8 @@ Limits/Coends.v
 
 Limits/PullbackConstructions.v
 
+IdempotentsAndSplitting/SectionsExamples.v
+
 RegularAndExact/RegularEpi.v
 RegularAndExact/RegularCategory.v
 RegularAndExact/RegularEpiFacts.v
@@ -149,8 +151,14 @@ DisplayedCats/MonoCodomain/MonoHyperdoctrine.v
 
 Hyperdoctrines/Hyperdoctrine.v
 Hyperdoctrines/FirstOrderHyperdoctrine.v
+Hyperdoctrines/FirstOrderHyperdoctrineChosen.v
 Hyperdoctrines/Tripos.v
 Hyperdoctrines/GenericPredicate.v
+Hyperdoctrines/HyperdoctrineNat.v
+Hyperdoctrines/Properties.v
+Hyperdoctrines/Completion/WeakEquivs.v
+Hyperdoctrines/Completion/Construction.v
+Hyperdoctrines/Completion/Naturals.v
 
 Hyperdoctrines/PartialEqRels/PERs.v
 Hyperdoctrines/PartialEqRels/PERMorphisms.v
@@ -167,6 +175,9 @@ Hyperdoctrines/PartialEqRels/ExponentialEval.v
 Hyperdoctrines/PartialEqRels/ExponentialLam.v
 Hyperdoctrines/PartialEqRels/ExponentialEqs.v
 Hyperdoctrines/PartialEqRels/PERExponentials.v
+Hyperdoctrines/PartialEqRels/InductivePER.v
+Hyperdoctrines/PartialEqRels/NNORecursiveMap.v
+Hyperdoctrines/PartialEqRels/PERNaturals.v
 Hyperdoctrines/PartialEqRels/Logic/SubobjectDispCat.v
 Hyperdoctrines/PartialEqRels/Logic/MonoEquiv.v
 Hyperdoctrines/PartialEqRels/Logic/Truth.v
@@ -176,6 +187,7 @@ Hyperdoctrines/PartialEqRels/Logic/Disjunction.v
 Hyperdoctrines/PartialEqRels/Logic/Implication.v
 Hyperdoctrines/PartialEqRels/Logic/Existential.v
 Hyperdoctrines/PartialEqRels/Logic/Universal.v
+Hyperdoctrines/PartialEqRels/Logic/Equality.v
 Hyperdoctrines/PartialEqRels/InternalLogic.v
 Hyperdoctrines/TriposToTopos.v
 
@@ -202,6 +214,7 @@ Categories/Quotient.v
 
 Arithmetic/NNO.v
 Arithmetic/ParameterizedNNO.v
+Arithmetic/NNOLeftAdjoint.v
 
 DisplayedCats/Codomain/CodNNO.v
 
@@ -225,6 +238,7 @@ coslicecat.v
 catiso.v
 DisplayedCats/CatIsoDisplayed.v
 CategoryEquality.v
+CategoryRXGraph.v
 Core/PosetCat.v
 
 WeakEquivalences/Core.v
@@ -262,6 +276,7 @@ RezkCompletions/RezkCompletions.v
 RezkCompletions/Construction.v
 
 Exponentials.v
+Arithmetic/NNOCartesianClosed.v
 WeakEquivalences/Preservation/Exponentials.v
 WeakEquivalences/Reflection/Exponentials.v
 WeakEquivalences/LiftPreservation/Exponentials.v
@@ -294,6 +309,7 @@ Adjunctions/Restriction.v
 Adjunctions/Examples.v
 Subcategory/Reflective.v
 
+Categories/UniverseToCat.v
 Categories/PrecategoryOfCategories.v
 Categories/CategoryOfSetCategories.v
 Categories/CategoryOfSetGroupoids.v
@@ -353,6 +369,7 @@ Categories/CGraph.v
 
 Presheaf.v
 ElementsOp.v
+Categories/CategoryOfElementsPsh.v
 elems_slice_equiv.v
 YonedaBinproducts.v
 YonedaExponentials.v
@@ -419,6 +436,7 @@ DisplayedCats/SIP.v
 
 DisplayedCats/Examples/SetGroupoidsIsoFib.v
 DisplayedCats/Examples/SetGroupoidComprehension.v
+DisplayedCats/Examples/FullSubDispCat.v
 
 Monads/Monads.v
 Monads/LModules.v
@@ -492,6 +510,10 @@ Monoidal/Functors.v
 Monoidal/FunctorCategories.v
 Monoidal/Adjunctions.v
 Monoidal/CategoriesOfMonoids.v
+Monoidal/RModules.v
+Monoidal/TotalCategoriesOfRModules.v
+Monoidal/ModuleSignatures.v
+Monoidal/ModelsOfModuleSignature.v
 
 Monoidal/Displayed/WhiskeredDisplayedBifunctors.v
 Monoidal/Displayed/Monoidal.v
@@ -564,6 +586,10 @@ DisplayedCats/MoreFibrations/CartesiannessOfComposites.v
 DisplayedCats/MoreFibrations/FibrationsCharacterisation.v
 DisplayedCats/MoreFibrations/DispCatsEquivFunctors.v
 DisplayedCats/MoreFibrations/DisplayedDisplayedCats.v
+DisplayedCats/MoreFibrations/FiberEquivalence.v
+
+DisplayedCats/Fiberwise/BeckChevalleyChosenSum.v
+DisplayedCats/Fiberwise/BeckChevalleyChosenProd.v
 
 SkewMonoidal/SkewMonoidalCategories.v
 SkewMonoidal/CategoriesOfMonoids.v
@@ -735,6 +761,40 @@ IndexedCategories/IndexedTransformationToTransformation.v
 IndexedCategories/OpIndexedCategory.v
 IndexedCategories/CoreIndexedCategory.v
 
+DisplayedCats/Examples/SetFams.v
+
+# Presheaf and sheaf model of type theory
+Presheaves/DependentPresheaf.v
+Presheaves/TotalPresheaf.v
+Presheaves/DisplayedCatOfDependentPresheaf.v
+Presheaves/Constructions.v
+Presheaves/SigmaTypes.v
+Presheaves/PiTypes.v
+Presheaves/PiTypesStable.v
+Presheaves/SubobjectClassifier.v
+Presheaves/NaturalNumbers.v
+Presheaves/PiConstant.v
+Presheaves/Precomposition.v
+Presheaves/UniverseLifting.v
+Presheaves/UniverseTerms.v
+Presheaves/Sites.v
+Presheaves/ExamplesSites.v
+Presheaves/Sheaves.v
+Presheaves/ConstructionsSheaves.v
+Presheaves/SigmaSheaf.v
+Presheaves/PiSheaf.v
+Presheaves/ClosedSieves.v
+Presheaves/SubobjectClassifierSheaf.v
+Presheaves/PresheafLogic.v
+Presheaves/PresheafMonos.v
+Presheaves/SheafLogic.v
+Presheaves/SheafMonos.v
+Presheaves/ClosureSubobject.v
+Presheaves/Sheafification.v
+Presheaves/SheafToHValuedSet.v
+Presheaves/SheafToHValuedSetFF.v
+Presheaves/SheafToHValuedSetEso.v
+
 # RepresentableFunctors
 RepresentableFunctors/Precategories.v
 RepresentableFunctors/Bifunctor.v
@@ -784,6 +844,7 @@ ModelCategories/ModelCategories.v
 ModelCategories/NWFS.v
 ModelCategories/NWFSisWFS.v
 
+# Markov categories
 MarkovCategories/MarkovCategory.v
 MarkovCategories/Determinism.v
 MarkovCategories/Univalence.v
@@ -798,3 +859,31 @@ MarkovCategories/Couplings.v
 MarkovCategories/RelativeProduct.v
 MarkovCategories/Causality/Identifiability.v
 
+MarkovCategories/AlternativeDefinitions/Stratified.v
+MarkovCategories/AlternativeDefinitions/Quasicartesian.v
+MarkovCategories/AlternativeDefinitions/EquivalenceQuasicartesianMarkov.v
+
+# Comprehension categories
+CategoriesWithFamilies/CatsWithFams.v
+ComprehensionCats/CompCats.v
+ComprehensionCats/CompCatTypeFormers.v
+ComprehensionCats/CompCatUniverse.v
+ComprehensionCats/CwfFromCompCatWithUniv.v
+
+# Non-associative categories
+Nonassociative/UnitalMagmoids/Core.v
+Nonassociative/UnitalMagmoids/Opposite.v
+Nonassociative/UnitalMagmoids/Submagmoids.v
+Nonassociative/UnitalMagmoids/Tactics.v
+Nonassociative/UnitalMagmoids/Isos.v
+Nonassociative/UnitalMagmoids/PolarizedSubcategories.v
+Nonassociative/UnitalMagmoids/Functors.v
+Nonassociative/UnitalMagmoids/Univalence.v
+Nonassociative/Duploids/Core.v
+Nonassociative/Duploids/PolarizedSubcategories.v
+Nonassociative/Duploids/Univalence.v
+Nonassociative/Duploids/FromAdjunction/ObliqueMor.v
+Nonassociative/Duploids/FromAdjunction/Envelope.v
+Nonassociative/Duploids/FromAdjunction/Oblique.v
+Nonassociative/Duploids/FromAdjunction/EqualizingRequirement.v
+Nonassociative/Duploids/FromAdjunction/StructureTheorem.v
